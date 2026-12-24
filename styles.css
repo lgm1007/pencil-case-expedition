@@ -1,0 +1,1408 @@
+/* 필통 원정대
+   길이는 대부분 em 으로 쓴다. .stage 의 글자 크기(--u)가 화면 크기에 맞춰 바뀌므로 전체가 같은 비율로 줄고 는다.
+   가로로 넓은 화면은 112u × 63u, 세로로 긴 화면은 37.5u × 82u 를 기준으로 잡았다(main.js 의 layout). */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #2a2420;
+}
+
+.stage,
+.stage * {
+  box-sizing: border-box;
+}
+
+.stage {
+  --u: 10px;
+  --paper: #f6efdd;
+  --ink: #2b2535;
+  --text: #f3ead9;
+  --muted: #c2b39d;
+  --accent: #f0b429;
+  --line: rgba(243, 234, 217, 0.18);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1em 1.2em;
+  overflow: hidden;
+  font-size: var(--u);
+  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  line-height: 1.4;
+  color: var(--text);
+  background: radial-gradient(120% 90% at 50% 20%, #3a312b, #2a2420 70%);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-layout='tall'] {
+  padding: 0.6em 1em;
+}
+
+.stage [hidden] {
+  display: none !important;
+}
+
+.stage p,
+.stage h1,
+.stage h2,
+.stage ul,
+.stage ol,
+.stage dl,
+.stage dd {
+  margin: 0;
+}
+
+.stage button {
+  font-family: inherit;
+}
+
+/* 단추마다 정한 글자색이 밀리지 않게 우선순위를 낮춘다. */
+:where(.stage button) {
+  color: inherit;
+}
+
+.stage :focus-visible {
+  outline: 0.25em solid #ffffff;
+  outline-offset: 0.15em;
+}
+
+/* 화면에 보이지 않을 때는 움직이는 장식을 멈춘다. */
+.stage.is-idle *,
+.stage.is-idle *::after {
+  animation-play-state: paused !important;
+}
+
+/* ───── 위쪽 줄 */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  height: 3.8em;
+  padding-bottom: 0.6em;
+}
+
+.stage[data-phase='title'] .top,
+.stage[data-phase='done'] .top {
+  display: none;
+}
+
+.top__where {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.top__round {
+  font-size: 1.6em;
+  font-weight: 800;
+}
+
+.top__name {
+  overflow: hidden;
+  font-size: 1.35em;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.top__buttons {
+  display: flex;
+  gap: 0.5em;
+}
+
+/* ───── 단추 */
+.btn {
+  position: relative;
+  padding: 0.55em 1.1em;
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+  background: #51443a;
+  border: 0.14em solid rgba(243, 234, 217, 0.35);
+  border-radius: 0.6em;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #5f5045;
+}
+
+.btn--primary {
+  color: #2a2010;
+  background: var(--accent);
+  border-color: #ffd97a;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: #ffc543;
+}
+
+.btn--ghost {
+  padding: 0.35em 0.8em;
+  font-size: 1.2em;
+  font-weight: 600;
+  background: transparent;
+}
+
+.btn--small {
+  padding: 0.4em 0.9em;
+  font-size: 1.25em;
+}
+
+.panel > .btn--small {
+  align-self: flex-start;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.badge {
+  margin-left: 0.5em;
+  padding: 0.1em 0.5em;
+  font-size: 0.8em;
+  color: #2a2010;
+  background: var(--accent);
+  border-radius: 1em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  justify-content: flex-end;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.chip {
+  padding: 0.3em 0.8em;
+  font-size: 1.2em;
+  font-weight: 600;
+  background: transparent;
+  border: 0.12em solid var(--line);
+  border-radius: 2em;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  color: #2a2010;
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 0.4em;
+  padding: 0.05em 0.55em;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #ffffff;
+  background: #6a5d50;
+  border-radius: 0.4em;
+}
+
+.tag--boss {
+  color: #3d2a00;
+  background: #ffd23e;
+}
+
+.tag--enemy {
+  background: #5a3f96;
+}
+
+/* ───── 대기 화면과 완료 화면. 작은 미리보기 틀에서도 보여야 해서 화면 크기(vmin)로 잡는다. */
+.title,
+.done {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 2.2vmin, 16px);
+  min-height: 0;
+  text-align: center;
+}
+
+.title__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(2px, 1vmin, 10px);
+  height: clamp(34px, 17vmin, 110px);
+}
+
+.title__row img {
+  flex: none;
+  width: auto;
+  height: min(100%, 11.5vw);
+  aspect-ratio: 1;
+}
+
+.title__vs {
+  width: clamp(10px, 5vmin, 40px);
+}
+
+.bob {
+  animation: bob 1.9s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6%);
+  }
+}
+
+.title__name {
+  font-size: clamp(20px, 8.5vmin, 54px);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.title__sub {
+  max-width: 28em;
+  font-size: clamp(11px, 2.6vmin, 17px);
+  color: var(--muted);
+}
+
+.title .btn,
+.done .btn {
+  font-size: clamp(13px, 3.4vmin, 20px);
+}
+
+.title__note,
+.title__small {
+  font-size: clamp(10px, 2.1vmin, 13px);
+  color: var(--muted);
+}
+
+.title__small {
+  color: #ffd97a;
+}
+
+.title__small a {
+  margin-left: 0.5em;
+  color: inherit;
+}
+
+.stage[data-tiny] .title__sub,
+.stage[data-tiny] .title__note {
+  display: none;
+}
+
+/* ───── 카드 */
+.card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  font-size: inherit;
+  line-height: 1.25;
+  color: var(--ink);
+  text-align: center;
+  background: var(--paper);
+  border: 0.22em solid var(--ink);
+  border-radius: 0.9em;
+  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card > span {
+  display: block;
+}
+
+.card__role {
+  padding: 0.1em 0;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--role);
+}
+
+.card__art {
+  background: #e9dfc6;
+}
+
+.card__art img {
+  display: block;
+  width: 6.2em;
+  height: 6.2em;
+  margin: 0 auto;
+}
+
+.card__name {
+  padding-top: 0.15em;
+  overflow: hidden;
+  font-size: 1.3em;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card .card__stats {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.stat {
+  white-space: nowrap;
+}
+
+.stat i {
+  margin-right: 0.15em;
+  font-size: 0.85em;
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.card__kw {
+  padding-bottom: 0.2em;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--role);
+  filter: brightness(0.8);
+}
+
+.card__desc {
+  padding: 0 0.6em 0.6em;
+  font-size: 1.05em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.card--s {
+  width: 11em;
+  height: 15.6em;
+}
+
+.card--m {
+  width: 100%;
+}
+
+.card--m .card__desc {
+  min-height: 5.6em;
+}
+
+.card--l {
+  width: 22em;
+}
+
+.card--l .card__art img {
+  width: 11em;
+  height: 11em;
+}
+
+.card--l .card__role {
+  font-size: 1.3em;
+}
+
+.card--l .card__name {
+  font-size: 2em;
+}
+
+.card--l .card__stats,
+.card--l .card__kw {
+  font-size: 1.4em;
+}
+
+.card--l .card__desc {
+  padding: 0.3em 1em 1em;
+  font-size: 1.35em;
+}
+
+.card.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 0.3em var(--accent), 0 0.5em 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(-0.6em);
+}
+
+.card.is-placed .card__art img {
+  opacity: 0.4;
+}
+
+.card__flag,
+.card__new {
+  position: absolute;
+  top: 2.6em;
+  left: 50%;
+  padding: 0.1em 0.6em;
+  font-size: 1.05em;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  background: var(--ink);
+  border-radius: 0.4em;
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.card__new {
+  top: 1.9em;
+  right: 0.3em;
+  left: auto;
+  color: #2a2010;
+  background: var(--accent);
+  transform: rotate(6deg);
+}
+
+.card.is-out {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.card.is-in {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 0.25em #4a9d5b, 0 0.3em 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ───── 옆 패널과 유닛 설명 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  min-height: 0;
+  padding: 1.4em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.12em solid var(--line);
+  border-radius: 1em;
+}
+
+.panel__eyebrow {
+  font-size: 1.2em;
+  color: var(--muted);
+}
+
+.panel__title {
+  font-size: 2em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.panel__text {
+  font-size: 1.4em;
+}
+
+.panel__small {
+  font-size: 1.2em;
+  color: var(--muted);
+}
+
+.panel__small.is-warn {
+  color: #ffd97a;
+}
+
+.panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  font-size: 1.2em;
+}
+
+.panel__meta span {
+  padding: 0.1em 0.6em;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0.4em;
+}
+
+.panel__row {
+  display: flex;
+  gap: 1.2em;
+  align-items: center;
+}
+
+.panel__steps {
+  padding-left: 1.4em;
+  font-size: 1.25em;
+}
+
+.panel__steps li + li {
+  margin-top: 0.3em;
+}
+
+.panel .actions {
+  margin-top: auto;
+}
+
+.formation {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 4.6em);
+  grid-auto-rows: 4.6em;
+  gap: 0.3em;
+  padding: 0.4em;
+  background: #2f6b57;
+  border-radius: 0.6em;
+}
+
+.formation__cell {
+  padding: 0;
+  background: rgba(58, 42, 92, 0.45);
+  border: 0;
+  border-radius: 0.3em;
+}
+
+.formation__cell--unit {
+  cursor: pointer;
+}
+
+.formation__cell--unit:hover {
+  background: rgba(120, 90, 180, 0.6);
+}
+
+.formation__cell.is-boss {
+  box-shadow: inset 0 0 0 0.2em #ffd23e;
+}
+
+.formation__cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.detail {
+  display: grid;
+  gap: 0.7em;
+}
+
+.detail__head {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+
+.detail__art {
+  flex: none;
+  width: 7em;
+  height: 7em;
+  background: #e9dfc6;
+  border-radius: 0.7em;
+}
+
+.detail__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.detail__name {
+  font-size: 1.9em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.detail__role {
+  font-size: 1.3em;
+}
+
+.detail__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4em;
+}
+
+.detail__stats div {
+  padding: 0.3em 0.5em;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0.4em;
+}
+
+.detail__stats dt {
+  font-size: 1.05em;
+  color: var(--muted);
+}
+
+.detail__stats dd {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+.detail__desc,
+.detail__note {
+  font-size: 1.35em;
+}
+
+.detail__desc b {
+  margin-right: 0.3em;
+  color: #ffd97a;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.2em;
+  padding: 0;
+  font-size: 1.2em;
+  color: var(--muted);
+  list-style: none;
+}
+
+.legend i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+}
+
+/* ───── 지도 */
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38em;
+  gap: 1.4em;
+  min-height: 0;
+}
+
+.map__canvas {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 68.4em);
+  aspect-ratio: 680 / 560;
+}
+
+.map__canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6em;
+  height: 3.6em;
+  padding: 0;
+  color: #f3ead9;
+  background: #3a2a5c;
+  border: 0.25em solid #17101f;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.node__n {
+  font-size: 1.5em;
+  font-weight: 800;
+}
+
+.node__name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 0.2em;
+  padding: 0 0.4em;
+  font-size: 1.05em;
+  font-weight: 600;
+  color: #f3ead9;
+  white-space: nowrap;
+  background: rgba(30, 22, 18, 0.7);
+  border-radius: 0.4em;
+  transform: translateX(-50%);
+}
+
+.node--won {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--ink);
+}
+
+.node--now {
+  color: #2a2010;
+  background: var(--accent);
+  border-color: #ffffff;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.node.is-selected {
+  box-shadow: 0 0 0 0.3em #ffffff;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 0.7em rgba(240, 180, 41, 0.35);
+  }
+}
+
+.node.is-selected.node--now {
+  animation: none;
+}
+
+/* ───── 덱 편성 */
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36em;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'head panel' 'grid panel';
+  gap: 1em 1.4em;
+  min-height: 0;
+}
+
+.deck__head {
+  display: flex;
+  grid-area: head;
+  flex-wrap: wrap;
+  gap: 0.6em 1.4em;
+  align-items: center;
+}
+
+.deck__title {
+  font-size: 1.8em;
+  font-weight: 800;
+}
+
+.deck__title .is-bad {
+  color: #ff9d7a;
+}
+
+.deck__grid {
+  display: grid;
+  grid-area: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.4em, 1fr));
+  grid-auto-rows: max-content;
+  gap: 1em 0.9em;
+  align-content: start;
+  padding: 0.6em 0.6em 1em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.deck__panel {
+  grid-area: panel;
+}
+
+/* ───── 전장 */
+.fight {
+  display: grid;
+  grid-template-columns: 65.6em minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas: 'board info' 'board actions' 'hint hint' 'hand hand';
+  gap: 0.8em 1.4em;
+  align-content: start;
+  min-height: 0;
+}
+
+.board {
+  position: relative;
+  grid-area: board;
+  width: 65.6em;
+  height: 32.8em;
+  overflow: hidden;
+  border-radius: 0.8em;
+  box-shadow: 0 0 0 0.3em #1f4a3c;
+}
+
+.board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+.cell {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.cell:disabled {
+  cursor: default;
+}
+
+.cell:focus-visible {
+  outline-offset: -0.3em;
+}
+
+.fight__info {
+  grid-area: info;
+  height: 26.6em;
+}
+
+.fight .actions {
+  grid-area: actions;
+  align-self: end;
+  min-height: 3.2em;
+}
+
+.hint {
+  grid-area: hint;
+  min-height: 1.5em;
+  font-size: 1.3em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.hint.is-warn {
+  color: #ffd97a;
+}
+
+.hand {
+  display: flex;
+  grid-area: hand;
+  gap: 0.8em;
+  justify-content: center;
+  min-height: 16.2em;
+  padding-top: 0.6em;
+}
+
+.controls {
+  display: flex;
+  grid-area: actions;
+  gap: 0.8em;
+  align-items: center;
+  align-self: end;
+  justify-content: flex-end;
+  min-height: 3.2em;
+}
+
+/* 전투 중에는 뽑았던 카드를 흐리게 남겨 둔다. */
+.stage[data-phase='battle'] .hand {
+  opacity: 0.55;
+}
+
+.controls__speed {
+  display: flex;
+  gap: 0.4em;
+}
+
+.banner {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  padding: 1em 3em;
+  text-align: center;
+  background: rgba(30, 22, 18, 0.9);
+  border: 0.25em solid var(--text);
+  border-radius: 1.2em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.banner[data-win='1'] {
+  border-color: var(--accent);
+}
+
+.banner__title {
+  font-size: 4em;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.banner[data-win='1'] .banner__title {
+  color: var(--accent);
+}
+
+.banner__sub {
+  font-size: 1.4em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 섞기: 덱 더미가 좌우로 갈라졌다 합쳐진다. */
+.shuffle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9em;
+  height: 12.6em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.shuffle.is-out {
+  opacity: 0;
+  transition: opacity 0.3s ease 0.4s;
+}
+
+.shuffle__card,
+.hand.is-dealing .card::after {
+  background: repeating-linear-gradient(45deg, #b85f4e 0 0.5em, #c96d5a 0.5em 1em);
+  border: 0.22em solid var(--paper);
+  border-radius: 0.9em;
+}
+
+.shuffle__card {
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0.15em 0 rgba(0, 0, 0, 0.4);
+  transform: translate(calc(var(--i) * -0.1em), calc(var(--i) * -0.12em));
+  animation: riffle-a 0.4s ease-in-out 3;
+}
+
+.shuffle__card:nth-child(even) {
+  animation-name: riffle-b;
+}
+
+.shuffle__label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 0.4em;
+  padding: 0.1em 0.7em;
+  font-size: 1.3em;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(30, 22, 18, 0.8);
+  border-radius: 0.5em;
+  transform: translateX(-50%);
+}
+
+@keyframes riffle-a {
+  50% {
+    transform: translate(-5.5em, 0) rotate(-8deg);
+  }
+}
+
+@keyframes riffle-b {
+  50% {
+    transform: translate(5.5em, 0) rotate(8deg);
+  }
+}
+
+/* 뽑기: 카드가 덱 더미에서 날아와 뒤집힌다. */
+.hand.is-waiting .card {
+  opacity: 0;
+}
+
+.hand.is-dealing .card {
+  animation: deal 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 110ms);
+}
+
+.hand.is-dealing .card::after {
+  position: absolute;
+  inset: -0.22em;
+  content: '';
+  animation: deal-back 0.42s linear both;
+  animation-delay: calc(var(--i) * 110ms);
+}
+
+@keyframes deal {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.6) rotate(-10deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  62% {
+    transform: translate(0, 0) scaleX(0.06);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deal-back {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ───── 보상 */
+.reward {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  text-align: center;
+}
+
+.reward__title {
+  font-size: 2.6em;
+  font-weight: 800;
+}
+
+.reward__lead,
+.reward__next {
+  font-size: 1.4em;
+  color: var(--muted);
+}
+
+.reward__cards {
+  display: flex;
+  gap: 2em;
+  align-items: stretch;
+  justify-content: center;
+  padding: 1em 0;
+}
+
+/* ───── 도움말과 확인 창 */
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2em;
+  background: rgba(15, 10, 8, 0.7);
+}
+
+.modal__box {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  width: min(100%, 62em);
+  max-height: 100%;
+  padding: 2em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #3a312b;
+  border: 0.15em solid var(--line);
+  border-radius: 1.2em;
+}
+
+.modal__title {
+  font-size: 2em;
+  font-weight: 800;
+}
+
+.modal__body {
+  font-size: 1.4em;
+}
+
+.modal__body .help {
+  padding-left: 1.2em;
+}
+
+.modal__body li + li {
+  margin-top: 0.4em;
+}
+
+/* ───── 세로로 긴 화면 */
+.stage[data-layout='tall'] .top__name {
+  font-size: 1.2em;
+}
+
+.stage[data-layout='tall'] .map {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.8em;
+}
+
+.stage[data-layout='tall'] .map__canvas {
+  width: 100%;
+}
+
+.stage[data-layout='tall'] .node__name {
+  display: none;
+}
+
+.stage[data-layout='tall'] .node {
+  width: 3em;
+  height: 3em;
+}
+
+.stage[data-layout='tall'] .deck {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head' 'grid' 'panel';
+  gap: 0.6em;
+}
+
+.stage[data-layout='tall'] .deck__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8em 0.6em;
+}
+
+.stage[data-layout='tall'] .deck__panel {
+  max-height: 30em;
+  padding: 1em;
+}
+
+.stage[data-layout='tall'] .fight {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto;
+  grid-template-areas: 'board' 'info' 'hint' 'hand' 'actions';
+  gap: 0.6em;
+  justify-items: center;
+}
+
+.stage[data-layout='tall'] .board {
+  width: 34.4em;
+  height: 40em;
+}
+
+.stage[data-layout='tall'] .fight__info {
+  width: 100%;
+  height: 8.8em;
+  padding: 0.6em 0.8em;
+  gap: 0.3em;
+}
+
+.stage[data-layout='tall'] .fight__info .panel__title {
+  font-size: 1.5em;
+}
+
+.stage[data-layout='tall'] .fight__info .panel__text,
+.stage[data-layout='tall'] .fight__info .panel__small,
+.stage[data-layout='tall'] .fight__info .legend {
+  font-size: 1.1em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail {
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  gap: 0.2em 0.8em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__head {
+  display: contents;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__art {
+  grid-row: 1 / span 3;
+  width: 4.6em;
+  height: 4.6em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__names {
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__name {
+  font-size: 1.4em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__role {
+  font-size: 1.05em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__stats div {
+  display: flex;
+  gap: 0.3em;
+  padding: 0;
+  background: none;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__stats dt,
+.stage[data-layout='tall'] .fight__info .detail__stats dd {
+  font-size: 1.05em;
+}
+
+.stage[data-layout='tall'] .fight__info .detail__desc {
+  font-size: 1.1em;
+  line-height: 1.3;
+}
+
+.stage[data-layout='tall'] .fight__info .detail:has(+ .btn--small) .detail__stats {
+  padding-right: 9em;
+}
+
+.stage[data-layout='tall'] .fight__info .btn--small {
+  position: absolute;
+  right: 1.4em;
+  font-size: 1.05em;
+}
+
+.stage[data-layout='tall'] .hint {
+  min-height: 2.7em;
+  font-size: 1.1em;
+  line-height: 1.25;
+}
+
+.stage[data-layout='tall'] .hand {
+  flex-wrap: wrap;
+  gap: 0.5em;
+  align-content: flex-start;
+  width: 100%;
+  min-height: 18.2em;
+  padding-top: 0;
+}
+
+.stage[data-layout='tall'] .card--s {
+  width: 6.6em;
+  height: 8.8em;
+  border-radius: 0.6em;
+}
+
+.stage[data-layout='tall'] .card--s .card__role {
+  padding: 0;
+  font-size: 0.95em;
+}
+
+.stage[data-layout='tall'] .card--s .card__art img {
+  width: 3.9em;
+  height: 3.9em;
+}
+
+.stage[data-layout='tall'] .card--s .card__name {
+  padding: 0;
+  font-size: 1.1em;
+}
+
+.stage[data-layout='tall'] .card--s .card__stats {
+  gap: 0.18em;
+  font-size: 0.88em;
+}
+
+.stage[data-layout='tall'] .card--s .card__kw {
+  display: none;
+}
+
+.stage[data-layout='tall'] .card--s .card__flag {
+  top: 2em;
+  font-size: 0.95em;
+}
+
+.stage[data-layout='tall'] .card.is-selected {
+  transform: translateY(-0.3em);
+}
+
+.stage[data-layout='tall'] .fight .actions,
+.stage[data-layout='tall'] .controls {
+  justify-content: center;
+  width: 100%;
+}
+
+.stage[data-layout='tall'] .controls {
+  gap: 0.6em;
+}
+
+.stage[data-layout='tall'] .fight .btn {
+  padding: 0.6em 0.8em;
+  font-size: 1.3em;
+}
+
+.stage[data-layout='tall'] .banner {
+  padding: 0.8em 1.6em;
+}
+
+.stage[data-layout='tall'] .reward__title {
+  font-size: 1.9em;
+}
+
+.stage[data-layout='tall'] .reward__lead,
+.stage[data-layout='tall'] .reward__next {
+  font-size: 1.25em;
+}
+
+.stage[data-layout='tall'] .reward__cards {
+  gap: 0.6em;
+}
+
+.stage[data-layout='tall'] .card--l {
+  width: 11.3em;
+}
+
+.stage[data-layout='tall'] .card--l .card__art img {
+  width: 6.4em;
+  height: 6.4em;
+}
+
+.stage[data-layout='tall'] .card--l .card__role {
+  font-size: 1.05em;
+}
+
+.stage[data-layout='tall'] .card--l .card__name {
+  font-size: 1.4em;
+}
+
+.stage[data-layout='tall'] .card--l .card__stats,
+.stage[data-layout='tall'] .card--l .card__kw {
+  font-size: 1.05em;
+}
+
+.stage[data-layout='tall'] .card--l .card__desc {
+  padding: 0.2em 0.6em 0.8em;
+  font-size: 1.1em;
+}
+
+.stage[data-layout='tall'] .modal {
+  padding: 1em;
+}
+
+.stage[data-layout='tall'] .modal__box {
+  padding: 1.4em;
+}
+
+.stage[data-layout='tall'] .modal__body {
+  font-size: 1.25em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .node--now,
+  .shuffle__card,
+  .hand.is-dealing .card,
+  .hand.is-dealing .card::after {
+    animation: none;
+  }
+
+  .card {
+    transition: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 0 12px 0;
+  margin: 0;
+  font: 13px system-ui, sans-serif;
+  text-align: center;
+  color: #c8c8d4;
+}

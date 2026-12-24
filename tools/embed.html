@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iframe 확인</title>
+    <style>
+      body { margin: 0; padding: 16px; font: 14px system-ui, sans-serif; color: #ddd; background: #111; min-height: 200vh; }
+      iframe { display: block; width: min(100%, 1120px); aspect-ratio: 16 / 9; border: 0; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <p>iframe 으로 넣었을 때의 메시지를 확인하는 화면. <span id="round">라운드 ?</span></p>
+    <iframe id="game" src="../index.html" title="필통 원정대"></iframe>
+    <pre id="log"></pre>
+    <script>
+      const frame = document.getElementById('game');
+      window.messages = [];
+      window.addEventListener('message', (event) => {
+        if (event.source !== frame.contentWindow) return;
+        const { type, value } = event.data ?? {};
+        window.messages.push(`${type} ${value}`);
+        document.getElementById('log').textContent = window.messages.join('\n');
+        if (type === 'card-conquest:ready' || type === 'card-conquest:change') document.getElementById('round').textContent = `라운드 ${value}`;
+      });
+    </script>
+  </body>
+</html>
