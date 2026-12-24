@@ -240,41 +240,41 @@ if (mode === 'shots') {
   const save = async (name) => writeFileSync(join(dir, `${name}.png`), await b.shot());
   await b.open('?seed=7');
   await save('title');
-  await b.run('cardConquest.start()');
+  await b.run('pencilCaseExpedition.start()');
   await sleep(300);
   await save('map');
   await b.open('?seed=7&round=9');
-  await b.run("cardConquest.start(); cardConquest.openDeck(); document.querySelector('#deck-grid .card.is-out').click();");
+  await b.run("pencilCaseExpedition.start(); pencilCaseExpedition.openDeck(); document.querySelector('#deck-grid .card.is-out').click();");
   await sleep(300);
   await save('deck');
   await b.open('?seed=7&round=9');
-  await b.run('cardConquest.start(); cardConquest.draw();');
+  await b.run('pencilCaseExpedition.start(); pencilCaseExpedition.draw();');
   await sleep(700);
   await save('shuffle');
   await sleep(1100);
   await save('deal');
-  await b.run("cardConquest.skipDraw(); cardConquest.autoDeploy(); document.querySelector('.hand .card:not(.is-placed)').click();");
+  await b.run("pencilCaseExpedition.skipDraw(); pencilCaseExpedition.autoDeploy(); document.querySelector('.hand .card:not(.is-placed)').click();");
   await sleep(300);
   await save('deploy');
-  await b.run('cardConquest.fight();');
+  await b.run('pencilCaseExpedition.fight();');
   await sleep(5200);
   await save('battle');
-  await b.run('cardConquest.finishBattle();');
+  await b.run('pencilCaseExpedition.finishBattle();');
   await sleep(300);
   await save('result');
   // 이길 때까지 다시 뽑아 보상 화면을 찍는다.
-  await b.run("for (let i = 0; i < 30 && !cardConquest.result.win; i += 1) { cardConquest.draw(); cardConquest.autoDeploy(); cardConquest.finishBattle(); } document.querySelector('#btn-reward').click(); document.querySelector('#reward-cards .card').click();");
+  await b.run("for (let i = 0; i < 30 && !pencilCaseExpedition.result.win; i += 1) { pencilCaseExpedition.draw(); pencilCaseExpedition.autoDeploy(); pencilCaseExpedition.finishBattle(); } document.querySelector('#btn-reward').click(); document.querySelector('#reward-cards .card').click();");
   await sleep(300);
   await save('reward');
   await b.open('?seed=7&round=25');
-  await b.run("cardConquest.start(); for (let i = 0; i < 200 && cardConquest.state !== 'done'; i += 1) { cardConquest.draw(); cardConquest.autoDeploy(); if (cardConquest.finishBattle().win) cardConquest.claim(0); }");
+  await b.run("pencilCaseExpedition.start(); for (let i = 0; i < 200 && pencilCaseExpedition.state !== 'done'; i += 1) { pencilCaseExpedition.draw(); pencilCaseExpedition.autoDeploy(); if (pencilCaseExpedition.finishBattle().win) pencilCaseExpedition.claim(0); }");
   await sleep(300);
   await save('done');
   b.close();
   await sleep(500);
   const t = await launch(375, 812, 2);
   await t.open('?seed=7&round=16');
-  await t.run("cardConquest.start(); cardConquest.draw(); cardConquest.skipDraw(); cardConquest.autoDeploy(); document.querySelector('.hand .card.is-placed').click();");
+  await t.run("pencilCaseExpedition.start(); pencilCaseExpedition.draw(); pencilCaseExpedition.skipDraw(); pencilCaseExpedition.autoDeploy(); document.querySelector('.hand .card.is-placed').click();");
   await sleep(300);
   writeFileSync(join(dir, 'tall.png'), await t.shot());
   t.close();
@@ -294,12 +294,12 @@ if (mode === 'shots') {
     }
   })();
   await sleep(900);
-  await b.run('cardConquest.start()');
+  await b.run('pencilCaseExpedition.start()');
   await sleep(1300);
   await b.run("document.querySelector('#btn-go').click()");
   await sleep(2700);
   // 규칙 배치가 정한 자리에 한 장씩 놓는다.
-  const plan = await b.run("const { autoPlay } = await import('./src/ai.js'); const { roundSetup } = await import('./src/rounds.js'); const s = roundSetup(cardConquest.round); return autoPlay(cardConquest.hand, s.deploy, s.enemy);");
+  const plan = await b.run("const { autoPlay } = await import('./src/ai.js'); const { roundSetup } = await import('./src/rounds.js'); const s = roundSetup(pencilCaseExpedition.round); return autoPlay(pencilCaseExpedition.hand, s.deploy, s.enemy);");
   for (const p of plan) {
     await b.run(`document.querySelector('.hand .card[data-id="${p.u}"]').click()`);
     await sleep(450);
@@ -307,10 +307,10 @@ if (mode === 'shots') {
     await sleep(450);
   }
   await sleep(400);
-  await b.run("cardConquest.speed(2); document.querySelector('#btn-fight').click()");
-  for (let i = 0; i < 200 && (await b.run('return cardConquest.state')) === 'battle'; i += 1) await sleep(200);
+  await b.run("pencilCaseExpedition.speed(2); document.querySelector('#btn-fight').click()");
+  for (let i = 0; i < 200 && (await b.run('return pencilCaseExpedition.state')) === 'battle'; i += 1) await sleep(200);
   await sleep(1500);
-  if (await b.run('return cardConquest.result.win')) {
+  if (await b.run('return pencilCaseExpedition.result.win')) {
     await b.run("document.querySelector('#btn-reward').click()");
     await sleep(1200);
     await b.run("document.querySelector('#reward-cards .card').click()");

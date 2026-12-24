@@ -22,7 +22,7 @@
         const { type, value } = event.data ?? {};
         window.messages.push(`${type} ${value}`);
         document.getElementById('log').textContent = window.messages.join('\n');
-        if (type === 'card-conquest:ready' || type === 'card-conquest:change') document.getElementById('round').textContent = `라운드 ${value}`;
+        if (type === 'pencil-case-expedition:ready' || type === 'pencil-case-expedition:change') document.getElementById('round').textContent = `라운드 ${value}`;
       });
     </script>
   </body>

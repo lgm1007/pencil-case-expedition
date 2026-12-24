@@ -218,7 +218,7 @@ python3 -m http.server 4393
 - 아주 작은 틀(가로 300 미만, 세로 250 미만, 또는 가로와 세로가 모두 430 미만)에서는 대기 화면에 "화면이 작습니다"와 새 창에서 여는 링크가 나옵니다. 시작하면 줄어든 채로 동작하지만 글자를 읽기 어렵습니다.
 - 탭이 가려지거나 iframe 이 화면 밖으로 나가면 전투 재생과 움직이는 장식을 멈추고, 다시 보이면 이어서 재생합니다. 전투 결과는 시작할 때 이미 계산되어 있어 재생 속도나 프레임 속도와 무관합니다.
 - 방향키, `Space`, `PageUp`, `PageDown`, `Home`, `End` 는 게임에 초점이 있을 때 바깥 페이지를 스크롤하지 않습니다. 휠은 덱 편성의 카드 목록과 옆 패널처럼 내용이 넘치는 곳에서만 쓰고, 그 밖에서는 바깥 페이지가 스크롤됩니다.
-- `localStorage` 의 키는 `card-conquest:save:v1` 하나입니다. 저장소를 쓸 수 없는 환경에서는 저장 없이 동작합니다.
+- `localStorage` 의 키는 `pencil-case-expedition:save:v1` 하나입니다. 저장소를 쓸 수 없는 환경에서는 저장 없이 동작합니다.
 - 배경색은 `#2a2420` 입니다.
 
 ### 메시지
@@ -227,9 +227,9 @@ iframe 은 바깥 창에 `postMessage` 로 진행을 알립니다. 바깥에서 
 
 | 메시지 | 때 |
 | --- | --- |
-| `{ type: 'card-conquest:ready', value }` | 준비되면 한 번. `value` 는 현재 라운드(저장된 진행이 있으면 그 라운드) |
-| `{ type: 'card-conquest:change', value }` | 라운드가 바뀔 때. `value` 는 새 라운드 번호. 처음부터 다시 시작하면 1 |
-| `{ type: 'card-conquest:done', value }` | 마지막 라운드를 이겼을 때. `value` 는 25 |
+| `{ type: 'pencil-case-expedition:ready', value }` | 준비되면 한 번. `value` 는 현재 라운드(저장된 진행이 있으면 그 라운드) |
+| `{ type: 'pencil-case-expedition:change', value }` | 라운드가 바뀔 때. `value` 는 새 라운드 번호. 처음부터 다시 시작하면 1 |
+| `{ type: 'pencil-case-expedition:done', value }` | 마지막 라운드를 이겼을 때. `value` 는 25 |
 
 ```js
 const frame = document.getElementById('game');
@@ -237,7 +237,7 @@ const frame = document.getElementById('game');
 window.addEventListener('message', (event) => {
   if (event.source !== frame.contentWindow) return;
   const { type, value } = event.data ?? {};
-  if (type === 'card-conquest:ready' || type === 'card-conquest:change') {
+  if (type === 'pencil-case-expedition:ready' || type === 'pencil-case-expedition:change') {
     roundLabel.textContent = `라운드 ${value}`;
   }
 });
@@ -247,7 +247,7 @@ window.addEventListener('message', (event) => {
 
 ### 작은 API
 
-콘솔이나 같은 출처의 바깥 화면에서 `window.cardConquest`(iframe 이면 `iframe.contentWindow.cardConquest`)를 쓸 수 있습니다. 확인과 시연에 쓰는 것입니다.
+콘솔이나 같은 출처의 바깥 화면에서 `window.pencilCaseExpedition`(iframe 이면 `iframe.contentWindow.pencilCaseExpedition`)를 쓸 수 있습니다. 확인과 시연에 쓰는 것입니다.
 
 | 이름 | 설명 |
 | --- | --- |

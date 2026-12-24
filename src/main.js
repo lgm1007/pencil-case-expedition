@@ -11,7 +11,7 @@ import { spriteURL } from './art.js';
 import { $, h, cardEl, detailEl, formationEl, enemySummary, unitLabel } from './ui.js';
 import { buildMap } from './mapview.js';
 
-const CHANNEL = 'card-conquest';
+const CHANNEL = 'pencil-case-expedition';
 const stage = $('#stage');
 const params = new URLSearchParams(window.location.search);
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -844,7 +844,7 @@ enterTitle();
 post('ready', S.round);
 
 // 확인과 시연에 쓰는 작은 API
-window.cardConquest = {
+window.pencilCaseExpedition = {
   get round() { return S.round; },
   get state() { return S.phase; },
   get seed() { return S.seed; },
