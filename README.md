@@ -206,7 +206,7 @@ python3 -m http.server 4393
 ```html
 <iframe
   id="game"
-  src="./card-conquest/index.html"
+  src="./pencil-case-expedition/index.html"
   title="필통 원정대"
   style="width: 100%; aspect-ratio: 16 / 9; border: 0"
 ></iframe>
